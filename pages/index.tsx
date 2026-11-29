@@ -1,6 +1,7 @@
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
+import SiteLogo from '../components/site-logo';
 import ContactLinks from '../components/contact-links';
 import SpecialLinks from '../components/special-links';
 import ProjectList from '../components/project-list';
@@ -50,20 +51,21 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
       </Head>
 
       <header className="new-header">
-        <h1>Nurrizky Imani</h1>
+        <SiteLogo />
         <nav aria-label="Sections">
           <ul className="new-section-links">
             <li><Link href="/">Home</Link></li>
             {sections.map(({ id, label }) => (
               <li key={id}><a href={`#${id}`}>{label}</a></li>
             ))}
-            <li><Link href="/blog/">Blogs</Link></li>
+            <li><Link href="/blog/">Blog</Link></li>
           </ul>
         </nav>
       </header>
 
       <main>
-        <section className="new-section" id="about" aria-label="About">
+        <section className="new-section" id="about" aria-labelledby="intro-title">
+          <h1 className="new-intro-title" id="intro-title">Nurrizky Imani</h1>
           <div className="new-about">
             <div className="new-bio">
               <p>{hero.p1}</p>

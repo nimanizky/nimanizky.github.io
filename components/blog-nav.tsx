@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteLogo from './site-logo';
 
 interface BlogNavProps {
   current?: 'blog' | 'tags';
@@ -10,7 +11,7 @@ export default function BlogNav({ current, detail = false }: BlogNavProps) {
 
   return (
     <header className="new-header">
-      <Link href="/" className="blog-brand">Nurrizky Imani</Link>
+      <SiteLogo />
       <nav aria-label="Blog navigation">
         <ul className="new-section-links">
           <li><Link href="/">Home</Link></li>
