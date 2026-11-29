@@ -21,7 +21,7 @@ const BlogTagsPage = ({ groups }: BlogTagsPageProps) => {
       <div className="new-portfolio">
         <BlogNav current="tags" />
         <main>
-          <header className="new-article-heading">
+          <header className="new-article-heading blog-index-heading">
             <h1>Tags</h1>
           </header>
 

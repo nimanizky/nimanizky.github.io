@@ -58,7 +58,7 @@ const BlogIndexPage = ({ posts, special }: BlogIndexProps) => {
       <div className="new-portfolio">
         <BlogNav current="blog" />
         <main>
-          <header className="new-article-heading">
+          <header className="new-article-heading blog-index-heading">
             <h1>Blog</h1>
           </header>
           <SpecialLinks links={special} />
