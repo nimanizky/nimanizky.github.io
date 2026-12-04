@@ -173,6 +173,36 @@ Image guidance:
 - Reference them in markdown frontmatter as `/blog/<filename>`
 - Example: `cover_image: /blog/reflection-2025.jpg`
 
+## Photo Gallery
+
+The `/gallery/` route is a public, photo-first masonry gallery backed by a shared Google Drive folder. It is read-only (no editor), responsive, keyboard-accessible, and static-export friendly.
+
+How it works:
+
+- The source folder is configured in `data/gallery/config.json` (`folderUrl`).
+- `data/gallery/manifest.json` is a committed manifest listing the folder's media (`id`, `name`, `mimeType`, normalized preview `width`/`height`, `createdAt`, `size`). It is seeded from the public folder so the site builds with no credentials.
+- `lib/gallery.ts` reads the manifest and derives resized imagery. Images use Google's thumbnail proxy (`https://lh3.googleusercontent.com/d/{id}=w{width}`); videos use Drive's thumbnail plus a preview iframe.
+- `scripts/sync-gallery.mjs` refreshes the manifest by calling the Drive API `files.list` (paginated) with a `GOOGLE_DRIVE_API_KEY`.
+
+Privacy notes:
+
+- Original files (which may carry GPS EXIF) are never linked or downloadable — only resized variants are exposed (`=w400` tiles, `=w1600` lightbox).
+- The gallery page emits `noindex, nofollow`.
+
+Refresh the listing after adding or removing photos in the Drive folder:
+
+```bash
+GOOGLE_DRIVE_API_KEY=... npm run sync:gallery
+```
+
+Then commit the updated `data/gallery/manifest.json` and rebuild.
+
+Limitations:
+
+- `GOOGLE_DRIVE_API_KEY` stays server-side and is only needed to sync; without it the gallery keeps serving the last committed manifest.
+- Items shared with a per-file resource key are handled via an optional `resourceKey` field in the manifest (appended to thumbnail/preview URLs).
+- Videos play through Drive's preview iframe; availability depends on the file's sharing settings and format support.
+
 ## Build and Deployment
 
 ### Production build (local check)
