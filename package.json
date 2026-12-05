@@ -9,7 +9,6 @@
     "build": "next build",
     "start": "next start",
     "export": "NEXT_STATIC_EXPORT=true next build",
-    "sync:gallery": "node scripts/sync-gallery.mjs",
     "deploy": "npm run export && gh-pages -d out"
   },
   "dependencies": {

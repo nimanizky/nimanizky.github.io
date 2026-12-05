@@ -20,7 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_USE_V2_FONT: ${{ vars.NEXT_PUBLIC_USE_V2_FONT }}
-      NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4

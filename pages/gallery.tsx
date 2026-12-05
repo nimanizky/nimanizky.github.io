@@ -1,27 +1,32 @@
-import { useEffect, useState } from 'react';
 import config from '../data/gallery/config.json';
 import Head from 'next/head';
 import Link from 'next/link';
 import SiteLogo from '../components/site-logo';
-import Gallery from '../components/gallery';
-import { getGallery, type GalleryItem } from '../lib/gallery';
+
+function getDriveFolder(folderUrl: string) {
+  try {
+    const folder = new URL(folderUrl.trim());
+    if (folder.origin !== 'https://drive.google.com') return null;
+
+    const folderId = folder.pathname.match(/\/folders\/([\w-]+)\/?$/)?.[1]
+      || (folder.pathname === '/open' ? folder.searchParams.get('id') : null);
+    if (!folderId || !/^[\w-]+$/.test(folderId)) return null;
+
+    const embed = new URL('/embeddedfolderview', folder.origin);
+    embed.searchParams.set('id', folderId);
+    const resourceKey = folder.searchParams.get('resourcekey');
+    if (resourceKey) embed.searchParams.set('resourcekey', resourceKey);
+    embed.hash = 'grid';
+
+    return { url: folder.href, embedUrl: embed.href };
+  } catch {
+    return null;
+  }
+}
+
+const folder = getDriveFolder(config.folderUrl);
 
 export default function GalleryPage() {
-  const [items, setItems] = useState<GalleryItem[]>([]);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getGallery(config.folderUrl, process.env.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY || '', controller.signal)
-      .then(setItems)
-      .catch((reason: unknown) => {
-        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not load the gallery.');
-      })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, []);
-
   return (
     <div className="new-portfolio gallery-portfolio">
       <Head>
@@ -30,7 +35,6 @@ export default function GalleryPage() {
           name="description"
           content="A photo gallery from a shared Google Drive folder."
         />
-        {/* Originals carry GPS EXIF; keep the gallery out of search indexes. */}
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
@@ -47,18 +51,17 @@ export default function GalleryPage() {
       <main className="gallery-page">
         <header className="gallery-heading">
           <h1 className="gallery-title">Photo Gallery</h1>
-          <p className="gallery-meta">
-            {loading ? 'Loading…' : error ? '' : `${items.length} ${items.length === 1 ? 'item' : 'items'}`}
-          </p>
+          {folder && <a href={folder.url}>Open in Google Drive</a>}
         </header>
 
-        {!loading && !error && <Gallery items={items} />}
-
-        {error && (
-          <div className="gallery-error" role="alert">
-            <p>Could not load the photo gallery.</p>
-            <p className="gallery-error-detail">{error}</p>
-          </div>
+        {folder ? (
+          <iframe
+            className="gallery-embed"
+            src={folder.embedUrl}
+            title="Photo gallery in Google Drive"
+          />
+        ) : (
+          <p>The photo gallery is unavailable.</p>
         )}
       </main>
 
@@ -68,4 +71,3 @@ export default function GalleryPage() {
     </div>
   );
 }
-

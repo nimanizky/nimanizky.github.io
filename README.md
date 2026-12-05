@@ -175,13 +175,9 @@ Image guidance:
 
 ## Photo Gallery
 
-The `/gallery/` page fetches the current contents of a public Google Drive folder in the browser each time it opens, and shuffles photos and videos for each visit. Media is served from Google Drive; it is not downloaded into the project. Additions and removals in the folder appear on the next visit without syncing or rebuilding.
+Set `folderUrl` in `data/gallery/config.json` to the share link for a Google Drive folder. In Drive, set General access to **Anyone with the link**, then redeploy the site to switch the linked folder.
 
-To change folders, update `folderUrl` in `data/gallery/config.json` and redeploy. Share the folder and its media publicly. Only direct children of the folder are included.
-
-The browser needs a Google Cloud API key with the Google Drive API enabled. Set `NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY` in `.env.local` for development and in the hosting provider's build environment for deployment (for GitHub Pages, set the repository variable with that name). This key is public in the browser: restrict it to the Google Drive API and the site's HTTP referrers in Google Cloud. Rebuild after changing the key. The gallery displays an error if the key or sharing settings prevent access.
-
-Photos use Drive thumbnails and videos use Drive's preview player. The gallery page requests `noindex, nofollow`; publicly shared Drive files may still be accessible directly to anyone with their links.
+The `/gallery/` page embeds Drive's grid view. Drive controls the layout and order, and changes to the folder's contents show up when the page is reopened or refreshed, with no site rebuild. Visitors can also open the folder directly in Drive.
 
 ## Build and Deployment
 
