@@ -173,6 +173,14 @@ Image guidance:
 - Reference them in markdown frontmatter as `/blog/<filename>`
 - Example: `cover_image: /blog/reflection-2025.jpg`
 
+## Photo Gallery
+
+Set `folderUrl` in `data/gallery/config.json` to the share link for a Google Drive folder. In Drive, set General access to **Anyone with the link**, then redeploy the site to switch the linked folder.
+
+The `/gallery/` page shows Drive photos and videos in a responsive masonry grid, shuffled on each visit. Adding or removing files in Drive takes effect on refresh. The site reads the public folder listing at runtime and loads thumbnails directly from Drive. No API key or local media files are required.
+
+The listing endpoint reads Google's public embed HTML, which can change. It runs on the Next.js host. The GitHub Pages export reads the endpoint on the Vercel mirror.
+
 ## Build and Deployment
 
 ### Production build (local check)
@@ -206,12 +214,12 @@ Notes:
 
 Primary production URL:
 
-- https://nurrizkyimani.netlify.app
+- https://nimanizky.netlify.app
 
 Mirror deployments:
 
-- https://nurrizkyimani.vercel.com
-- https://nurrizkyimani.github.io
+- https://nimanizky.vercel.app
+- https://nimanizky.github.io
 
 ## Troubleshooting
 

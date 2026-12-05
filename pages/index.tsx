@@ -15,6 +15,7 @@ interface Update {
   date: string;
 }
 
+
 interface HomeProps extends Portfolio {
   updates: Update[];
   special: ReturnType<typeof getSpecialLinks>;

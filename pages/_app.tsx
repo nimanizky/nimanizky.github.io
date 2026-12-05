@@ -1,5 +1,6 @@
 import '../styles/globals.css'
 import '../styles/portfolio.css'
+import '../styles/gallery.css'
 import Head from 'next/head'
 import type { AppProps } from 'next/app'
 

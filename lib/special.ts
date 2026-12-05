@@ -12,6 +12,7 @@ export function getSpecialLinks(posts: BlogPostSummary[]) {
     ...posts.filter(({ pinned, href }) => pinned && !specialHrefs.has(href))
       .map(({ href, pinnedLabel }) => ({ href, label: pinnedLabel })),
     { href: '/blog/tags/kasak-kusuk/', label: 'Kasak-Kusuk' },
+    { href: '/gallery/', label: 'Gallery' },
   ];
 }
 
