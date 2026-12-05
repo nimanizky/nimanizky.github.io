@@ -33,8 +33,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const response = await fetch(galleryFolder.embedUrl, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) throw new Error('Drive listing unavailable');
-    const items = readMedia(await response.text());
-    return res.status(200).json({ items });
+    const html = await response.text();
+    const title = html.match(/<title>([^<]*)<\/title>/i)?.[1].trim();
+    return res.status(200).json({ title, items: readMedia(html) });
   } catch {
     return res.status(502).json({ error: 'Could not load the public Drive folder' });
   }

@@ -15,7 +15,7 @@ function getDriveFolder(folderUrl: string) {
     if (resourceKey) embed.searchParams.set('resourcekey', resourceKey);
     embed.hash = 'grid';
 
-    return { url: folder.href, embedUrl: embed.href };
+    return { embedUrl: embed.href };
   } catch {
     return null;
   }
@@ -29,12 +29,16 @@ export interface GalleryMedia {
   resourceKey: string | null;
 }
 
-export function mediaUrl(media: GalleryMedia, width?: number) {
-  const url = new URL(width ? '/thumbnail' : `/file/d/${media.id}/view`, 'https://drive.google.com');
-  if (width) {
-    url.searchParams.set('id', media.id);
-    url.searchParams.set('sz', `w${width}`);
-  }
+export function mediaUrl(media: GalleryMedia, width: number) {
+  const url = new URL('/thumbnail', 'https://drive.google.com');
+  url.searchParams.set('id', media.id);
+  url.searchParams.set('sz', `w${width}`);
+  if (media.resourceKey) url.searchParams.set('resourcekey', media.resourceKey);
+  return url.href;
+}
+
+export function videoPreviewUrl(media: GalleryMedia) {
+  const url = new URL(`/file/d/${media.id}/preview`, 'https://drive.google.com');
   if (media.resourceKey) url.searchParams.set('resourcekey', media.resourceKey);
   return url.href;
 }

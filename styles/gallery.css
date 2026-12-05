@@ -6,12 +6,6 @@
   margin-bottom: 1.5rem;
 }
 
-.gallery-title {
-  margin-bottom: 1rem;
-  color: var(--color-title);
-  font: 500 clamp(2rem, 4vw, 3rem)/1.1 var(--font-title);
-}
-
 .gallery-grid {
   columns: 14rem 5;
   column-gap: 0.5rem;
@@ -20,6 +14,8 @@
 .gallery-grid .gallery-tile {
   position: relative;
   display: block;
+  width: 100%;
+  cursor: zoom-in;
   break-inside: avoid;
   margin-bottom: 0.5rem;
 }
@@ -53,4 +49,110 @@
   .gallery-grid {
     columns: 2;
   }
+}
+
+body:has(.gallery-viewer[open]) {
+  overflow: hidden;
+}
+
+.gallery-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  background: #fcfdfd;
+  color: var(--color-title);
+}
+
+.gallery-viewer-stage {
+  position: absolute;
+  inset: 3.75rem clamp(3rem, 6vw, 6rem) 3.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.gallery-viewer-stage img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.gallery-viewer-stage iframe {
+  width: min(100%, 65rem);
+  height: 100%;
+  border: 0;
+}
+
+.gallery-viewer-stage :is(img, iframe) {
+  animation: gallery-reveal 240ms ease-out both;
+}
+
+@keyframes gallery-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.gallery-viewer button {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--new-border);
+  border-radius: 50%;
+  background: #fcfdfd;
+  cursor: pointer;
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+.gallery-viewer button:focus-visible {
+  outline: 2px solid var(--new-accent);
+  outline-offset: 3px;
+}
+
+.gallery-viewer-close {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.gallery-viewer-prev,
+.gallery-viewer-next {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.gallery-viewer-prev { left: 0.5rem; }
+.gallery-viewer-next { right: 0.5rem; }
+
+.gallery-viewer-count {
+  position: absolute;
+  bottom: 0.75rem;
+  width: 100%;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--color-meta);
+}
+
+@media (max-width: 32rem) {
+  .gallery-viewer-stage {
+    inset-inline: 0.5rem;
+  }
+
+  .gallery-viewer-prev,
+  .gallery-viewer-next {
+    top: auto;
+    bottom: 0.4rem;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-viewer-stage :is(img, iframe) { animation: none; }
 }
