@@ -1,9 +1,12 @@
 .new-portfolio.gallery-portfolio {
-  padding-inline: clamp(0.75rem, 1.5vw, 1.75rem);
+  --gallery-gutter: clamp(0.75rem, 1.5vw, 1.75rem);
+  padding-inline: var(--gallery-gutter);
 }
 
-.gallery-portfolio .new-header {
-  margin-bottom: 1.5rem;
+.gallery-portfolio > .new-header {
+  --header-inset: max(0px, 1.25rem - var(--gallery-gutter));
+  width: min(var(--reading-column), 100% - 2 * var(--header-inset));
+  margin-inline: auto;
 }
 
 .gallery-grid {
