@@ -120,9 +120,7 @@ export default function GalleryPage() {
         onClose={() => setActiveIndex(null)}
         onKeyDown={handleViewerKey}
       >
-        <button type="button" className="gallery-viewer-close" aria-label="Close viewer" onClick={() => viewer.current?.close()}>
-          <span aria-hidden="true">×</span>
-        </button>
+        <button type="button" className="gallery-viewer-close" aria-label="Close viewer" onClick={() => viewer.current?.close()} />
         {(items?.length ?? 0) > 1 && (
           <>
             <button type="button" className="gallery-viewer-prev" aria-label="Previous item" onClick={() => step(-1)}>
