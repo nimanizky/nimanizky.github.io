@@ -3,10 +3,16 @@
   padding-inline: var(--gallery-gutter);
 }
 
-.gallery-portfolio > .new-header {
+.gallery-portfolio > .new-header,
+.gallery-page > .new-article-heading {
   --header-inset: max(0px, 1.25rem - var(--gallery-gutter));
   width: min(var(--reading-column), 100% - 2 * var(--header-inset));
   margin-inline: auto;
+}
+
+.gallery-page > .new-article-heading {
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .gallery-grid {
