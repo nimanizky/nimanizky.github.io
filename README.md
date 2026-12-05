@@ -214,12 +214,12 @@ Notes:
 
 Primary production URL:
 
-- https://nurrizkyimani.netlify.app
+- https://nimanizky.netlify.app
 
 Mirror deployments:
 
-- https://nurrizkyimani.vercel.com
-- https://nurrizkyimani.github.io
+- https://nimanizky.vercel.app
+- https://nimanizky.github.io
 
 ## Troubleshooting
 
