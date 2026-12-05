@@ -177,7 +177,9 @@ Image guidance:
 
 Set `folderUrl` in `data/gallery/config.json` to the share link for a Google Drive folder. In Drive, set General access to **Anyone with the link**, then redeploy the site to switch the linked folder.
 
-The `/gallery/` page embeds Drive's grid view. Drive controls the layout and order, and changes to the folder's contents show up when the page is reopened or refreshed, with no site rebuild. Visitors can also open the folder directly in Drive.
+The `/gallery/` page shows Drive photos and videos in a responsive masonry grid, shuffled on each visit. Adding or removing files in Drive takes effect on refresh. The site reads the public folder listing at runtime and loads thumbnails directly from Drive. No API key or local media files are required.
+
+The listing endpoint reads Google's public embed HTML, which can change. It runs on the Next.js host. The GitHub Pages export reads the endpoint on the Vercel mirror.
 
 ## Build and Deployment
 
