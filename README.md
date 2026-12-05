@@ -175,33 +175,13 @@ Image guidance:
 
 ## Photo Gallery
 
-The `/gallery/` route is a public, photo-first masonry gallery backed by a shared Google Drive folder. It is read-only (no editor), responsive, keyboard-accessible, and static-export friendly.
+The `/gallery/` page fetches the current contents of a public Google Drive folder in the browser each time it opens, and shuffles photos and videos for each visit. Media is served from Google Drive; it is not downloaded into the project. Additions and removals in the folder appear on the next visit without syncing or rebuilding.
 
-How it works:
+To change folders, update `folderUrl` in `data/gallery/config.json` and redeploy. Share the folder and its media publicly. Only direct children of the folder are included.
 
-- The source folder is configured in `data/gallery/config.json` (`folderUrl`).
-- `data/gallery/manifest.json` is a committed manifest listing the folder's media (`id`, `name`, `mimeType`, normalized preview `width`/`height`, `createdAt`, `size`). It is seeded from the public folder so the site builds with no credentials.
-- `lib/gallery.ts` reads the manifest and derives resized imagery. Images use Google's thumbnail proxy (`https://lh3.googleusercontent.com/d/{id}=w{width}`); videos use Drive's thumbnail plus a preview iframe.
-- `scripts/sync-gallery.mjs` refreshes the manifest by calling the Drive API `files.list` (paginated) with a `GOOGLE_DRIVE_API_KEY`.
+The browser needs a Google Cloud API key with the Google Drive API enabled. Set `NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY` in `.env.local` for development and in the hosting provider's build environment for deployment (for GitHub Pages, set the repository variable with that name). This key is public in the browser: restrict it to the Google Drive API and the site's HTTP referrers in Google Cloud. Rebuild after changing the key. The gallery displays an error if the key or sharing settings prevent access.
 
-Privacy notes:
-
-- Original files (which may carry GPS EXIF) are never linked or downloadable — only resized variants are exposed (`=w400` tiles, `=w1600` lightbox).
-- The gallery page emits `noindex, nofollow`.
-
-Refresh the listing after adding or removing photos in the Drive folder:
-
-```bash
-GOOGLE_DRIVE_API_KEY=... npm run sync:gallery
-```
-
-Then commit the updated `data/gallery/manifest.json` and rebuild.
-
-Limitations:
-
-- `GOOGLE_DRIVE_API_KEY` stays server-side and is only needed to sync; without it the gallery keeps serving the last committed manifest.
-- Items shared with a per-file resource key are handled via an optional `resourceKey` field in the manifest (appended to thumbnail/preview URLs).
-- Videos play through Drive's preview iframe; availability depends on the file's sharing settings and format support.
+Photos use Drive thumbnails and videos use Drive's preview player. The gallery page requests `noindex, nofollow`; publicly shared Drive files may still be accessible directly to anyone with their links.
 
 ## Build and Deployment
 

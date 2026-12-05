@@ -60,7 +60,6 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
               <li key={id}><a href={`#${id}`}>{label}</a></li>
             ))}
             <li><Link href="/blog/">Blog</Link></li>
-            <li><Link href="/gallery/">Gallery</Link></li>
           </ul>
         </nav>
       </header>

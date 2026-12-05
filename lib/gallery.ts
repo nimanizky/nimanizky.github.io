@@ -1,24 +1,3 @@
-import fs from 'fs';
-import path from 'path';
-
-// Public Google Drive photo gallery (read-only).
-//
-// The gallery reads a committed manifest (data/gallery/manifest.json) produced
-// by `scripts/sync-gallery.mjs` against the folder configured in
-// data/gallery/config.json. The manifest is seeded from the public folder so the
-// gallery builds and renders without any credentials. Running the sync script
-// with a GOOGLE_DRIVE_API_KEY refreshes the manifest (see README).
-//
-// Privacy/security notes:
-//   - GOOGLE_DRIVE_API_KEY is only consumed server-side (build/sync), never
-//     embedded in the client bundle.
-//   - Original files are never linked or downloadable. Images are served via
-//     Google's resized proxy (lh3.googleusercontent.com/d/{id}=w{width}); the
-//     full-size `=w1600` variant is the largest exposed, and the page is marked
-//     noindex to keep EXIF-bearing originals out of search engines.
-
-const MANIFEST_PATH = path.join(process.cwd(), 'data', 'gallery', 'manifest.json');
-
 const THUMB_WIDTH = 400;
 const FULL_WIDTH = 1600;
 
@@ -60,28 +39,6 @@ export interface GalleryItem {
   srcset: string;
 }
 
-export interface GalleryData {
-  folderId: string;
-  folderName: string;
-  syncedAt: string;
-  source: string;
-  items: GalleryItem[];
-  // Set when the manifest is missing or malformed; the page renders this as an
-  // error state instead of crashing the static build.
-  error?: string;
-}
-
-function readManifest(): GalleryManifest {
-  const raw = fs.readFileSync(MANIFEST_PATH, 'utf8');
-  const parsed = JSON.parse(raw) as GalleryManifest;
-
-  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
-    throw new Error(`Invalid gallery manifest at ${MANIFEST_PATH}: missing "items" array`);
-  }
-
-  return parsed;
-}
-
 function resourceKeySuffix(resourceKey?: string | null): string {
   return resourceKey ? `&resourcekey=${encodeURIComponent(resourceKey)}` : '';
 }
@@ -115,12 +72,13 @@ function toGalleryItem(item: GalleryManifestItem): GalleryItem {
     };
   }
 
-  const thumb = `https://lh3.googleusercontent.com/d/${item.id}=w${THUMB_WIDTH}`;
-  const full = `https://lh3.googleusercontent.com/d/${item.id}=w${FULL_WIDTH}`;
+  const key = resourceKeySuffix(item.resourceKey);
+  const thumb = `https://drive.google.com/thumbnail?id=${item.id}&sz=w${THUMB_WIDTH}${key}`;
+  const full = `https://drive.google.com/thumbnail?id=${item.id}&sz=w${FULL_WIDTH}${key}`;
   const srcset = [
-    `https://lh3.googleusercontent.com/d/${item.id}=w${THUMB_WIDTH} ${THUMB_WIDTH}w`,
-    `https://lh3.googleusercontent.com/d/${item.id}=w800 800w`,
-    `https://lh3.googleusercontent.com/d/${item.id}=w${FULL_WIDTH} ${FULL_WIDTH}w`,
+    `https://drive.google.com/thumbnail?id=${item.id}&sz=w${THUMB_WIDTH}${key} ${THUMB_WIDTH}w`,
+    `https://drive.google.com/thumbnail?id=${item.id}&sz=w800${key} 800w`,
+    `https://drive.google.com/thumbnail?id=${item.id}&sz=w${FULL_WIDTH}${key} ${FULL_WIDTH}w`,
   ].join(', ');
 
   return {
@@ -140,31 +98,63 @@ function toGalleryItem(item: GalleryManifestItem): GalleryItem {
   };
 }
 
-const byNameAscending = (a: GalleryManifestItem, b: GalleryManifestItem) =>
-  a.name.localeCompare(b.name, undefined, { numeric: true });
+interface DriveFile {
+  id: string;
+  name?: string;
+  mimeType: string;
+  createdTime?: string;
+  size?: string;
+  resourceKey?: string;
+  imageMediaMetadata?: { width?: number; height?: number };
+  videoMediaMetadata?: { width?: number; height?: number };
+}
 
-export function getGallery(): GalleryData {
-  const fallback = {
-    folderId: '',
-    folderName: 'Photo Gallery',
-    syncedAt: '',
-    source: 'error',
-    items: [],
-  };
+// A browser key is intentionally public. Restrict it to the Drive API and the
+// site's HTTP referrers in Google Cloud. Only publicly shared files are listed.
+export async function getGallery(folderUrl: string, apiKey: string, signal?: AbortSignal): Promise<GalleryItem[]> {
+  const match = folderUrl.match(/\/folders\/([A-Za-z0-9_-]+)/);
+  const folderId = match ? match[1] : (/^[A-Za-z0-9_-]+$/.test(folderUrl.trim()) ? folderUrl.trim() : '');
+  if (!folderId) throw new Error('Invalid Google Drive folder link.');
+  if (!apiKey) throw new Error('The Google Drive API key is not configured.');
 
-  try {
-    const manifest = readManifest();
-    const items = [...manifest.items].sort(byNameAscending).map(toGalleryItem);
+  let resourceKey: string | null = null;
+  try { resourceKey = new URL(folderUrl).searchParams.get('resourcekey'); } catch { /* Folder ID only. */ }
+  const headers: Record<string, string> = {};
+  if (resourceKey) headers['X-Goog-Drive-Resource-Keys'] = `${folderId}/${resourceKey}`;
+  const items: GalleryItem[] = [];
+  let pageToken = '';
+  do {
+    const url = new URL('https://www.googleapis.com/drive/v3/files');
+    url.searchParams.set('q', `'${folderId}' in parents and trashed = false`);
+    url.searchParams.set('fields', 'nextPageToken,files(id,name,mimeType,createdTime,size,resourceKey,imageMediaMetadata(width,height),videoMediaMetadata(width,height))');
+    url.searchParams.set('pageSize', '100');
+    url.searchParams.set('supportsAllDrives', 'true');
+    url.searchParams.set('includeItemsFromAllDrives', 'true');
+    url.searchParams.set('key', apiKey);
+    if (pageToken) url.searchParams.set('pageToken', pageToken);
+    const response = await fetch(url.toString(), { headers, signal, cache: 'no-store' });
+    if (!response.ok) throw new Error('Unable to read this folder. Check that it is public and the Drive API key is configured.');
+    const data = await response.json() as { files?: DriveFile[]; nextPageToken?: string };
+    for (const file of data.files || []) {
+      if (!file.id || !/^(image|video)\//.test(file.mimeType || '')) continue;
+      const dimensions = file.imageMediaMetadata || file.videoMediaMetadata;
+      const width = dimensions?.width || 0;
+      const height = dimensions?.height || 0;
+      items.push(toGalleryItem({
+        id: file.id, name: file.name || file.id, mimeType: file.mimeType,
+        width: width > 0 && height > 0 ? width : 400,
+        height: width > 0 && height > 0 ? height : (file.mimeType.startsWith('video/') ? 225 : 400),
+        createdAt: Date.parse(file.createdTime || '') || 0,
+        size: Number(file.size) || 0, resourceKey: file.resourceKey,
+      }));
+    }
+    pageToken = data.nextPageToken || '';
+  } while (pageToken);
 
-    return {
-      folderId: manifest.folderId,
-      folderName: manifest.folderName || fallback.folderName,
-      syncedAt: manifest.syncedAt,
-      source: manifest.source,
-      items,
-    };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return { ...fallback, error: message };
+  // Shuffle once per visit, after all pages have been loaded.
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
   }
+  return items;
 }

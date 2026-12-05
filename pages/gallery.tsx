@@ -1,24 +1,34 @@
-import type { GetStaticProps } from 'next';
+import { useEffect, useState } from 'react';
+import config from '../data/gallery/config.json';
 import Head from 'next/head';
 import Link from 'next/link';
 import SiteLogo from '../components/site-logo';
 import Gallery from '../components/gallery';
-import { getGallery, type GalleryData } from '../lib/gallery';
+import { getGallery, type GalleryItem } from '../lib/gallery';
 
-interface GalleryPageProps {
-  gallery: GalleryData;
-}
+export default function GalleryPage() {
+  const [items, setItems] = useState<GalleryItem[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-export default function GalleryPage({ gallery }: GalleryPageProps) {
-  const { folderName, items, error } = gallery;
+  useEffect(() => {
+    const controller = new AbortController();
+    getGallery(config.folderUrl, process.env.NEXT_PUBLIC_GOOGLE_DRIVE_API_KEY || '', controller.signal)
+      .then(setItems)
+      .catch((reason: unknown) => {
+        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Could not load the gallery.');
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, []);
 
   return (
     <div className="new-portfolio gallery-portfolio">
       <Head>
-        <title>{folderName ? `${folderName} · Gallery` : 'Photo Gallery'} | Nurrizky Imani</title>
+        <title>Photo Gallery | Nurrizky Imani</title>
         <meta
           name="description"
-          content={`A photo gallery of ${folderName || 'a shared Drive folder'}, served from Google Drive.`}
+          content="A photo gallery from a shared Google Drive folder."
         />
         {/* Originals carry GPS EXIF; keep the gallery out of search indexes. */}
         <meta name="robots" content="noindex, nofollow" />
@@ -30,28 +40,24 @@ export default function GalleryPage({ gallery }: GalleryPageProps) {
           <ul className="new-section-links">
             <li><Link href="/">Home</Link></li>
             <li><Link href="/blog/">Blog</Link></li>
-            <li><Link href="/gallery/" aria-current="page">Gallery</Link></li>
           </ul>
         </nav>
       </header>
 
       <main className="gallery-page">
         <header className="gallery-heading">
-          <h1 className="gallery-title">{folderName || 'Photo Gallery'}</h1>
+          <h1 className="gallery-title">Photo Gallery</h1>
           <p className="gallery-meta">
-            {items.length} {items.length === 1 ? 'item' : 'items'}
+            {loading ? 'Loading…' : error ? '' : `${items.length} ${items.length === 1 ? 'item' : 'items'}`}
           </p>
         </header>
 
-        <Gallery items={items} />
+        {!loading && !error && <Gallery items={items} />}
 
         {error && (
           <div className="gallery-error" role="alert">
             <p>Could not load the photo gallery.</p>
             <p className="gallery-error-detail">{error}</p>
-            <p>
-              Run <code>npm run sync:gallery</code> to refresh the manifest, then rebuild.
-            </p>
           </div>
         )}
       </main>
@@ -63,12 +69,3 @@ export default function GalleryPage({ gallery }: GalleryPageProps) {
   );
 }
 
-export const getStaticProps: GetStaticProps<GalleryPageProps> = async () => {
-  const gallery = getGallery();
-
-  return {
-    props: {
-      gallery,
-    },
-  };
-};

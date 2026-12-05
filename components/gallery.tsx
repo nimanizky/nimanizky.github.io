@@ -97,7 +97,7 @@ export default function Gallery({ items }: GalleryProps) {
   if (items.length === 0) {
     return (
       <p className="gallery-empty" role="status">
-        No photos yet. Add images to the shared Drive folder and re-sync the gallery.
+        No photos yet. Add images to the shared Drive folder.
       </p>
     );
   }
