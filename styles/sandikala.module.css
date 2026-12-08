@@ -1,0 +1,52 @@
+.lede {
+  color: var(--color-title);
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.25;
+}
+
+.intro {
+  max-width: 65ch;
+  margin-top: 1rem;
+}
+
+.figure {
+  margin-top: 1.5rem;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--new-border);
+  border-radius: 0.25rem;
+}
+
+.figure figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-meta);
+  font-size: 0.875rem;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.features dt {
+  color: var(--color-title);
+  font-weight: 600;
+}
+
+.features dd,
+.status {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 36rem) {
+  .features {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
