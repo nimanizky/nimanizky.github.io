@@ -4,6 +4,7 @@ import SiteLogo from '../components/site-logo';
 import styles from '../styles/sandikala.module.css';
 
 const repository = 'https://github.com/nimanizky/sandilaka-rust';
+const portfolio = 'https://nimanizky.com/';
 
 export default function Sandikala() {
   return (
@@ -14,10 +15,10 @@ export default function Sandikala() {
       </Head>
 
       <header className="new-header">
-        <SiteLogo />
+        <SiteLogo href={portfolio} />
         <nav aria-label="Project navigation">
           <ul className="new-section-links">
-            <li><Link href="/#projects">Projects</Link></li>
+            <li><Link href={`${portfolio}#projects`}>Projects</Link></li>
             <li><a href="#features">Features</a></li>
             <li><a href="#development">Development</a></li>
             <li><a href={repository}>GitHub</a></li>
@@ -71,7 +72,7 @@ export default function Sandikala() {
           <p className={styles.status}><a href={repository}>Explore the Sandikala repository</a> · <a href="https://github.com/nimanizky/MuseScore">View the MuseScore proof of concept</a></p>
         </section>
       </main>
-      <footer className="new-footer"><Link href="/#projects">All projects by Nurrizky Imani</Link></footer>
+      <footer className="new-footer"><Link href={`${portfolio}#projects`}>All projects by Nurrizky Imani</Link></footer>
     </div>
   );
 }
