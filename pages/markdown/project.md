@@ -1,4 +1,15 @@
 ---
+id: 6
+url_link: /sandikala/
+title: Sandikala
+each_explanation:
+  - A local-first desktop composition app that starts with numerical gamelan notation.
+tags_project:
+  - Rust
+  - Tauri
+  - React
+---
+---
 id: 1
 url_link: https://github.com/nurrizkyimani/health-level-seven-microservice
 emg_photo_url: hl7.png
