@@ -121,6 +121,7 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
         <section className="new-section" id="projects" aria-labelledby="new-projects-title">
           <h2 id="new-projects-title">Projects</h2>
           <ProjectList projects={projects} />
+          <p><Link href="/portfolio/">All projects</Link></p>
         </section>
 
         <section className="new-section" id="skills" aria-labelledby="new-skills-title">

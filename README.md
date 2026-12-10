@@ -234,3 +234,25 @@ Mirror deployments:
 
 - Deployment path issues on GitHub Pages
   - Re-check `homepage` in `package.json` and repository Pages settings
+
+## Portfolio pages
+
+Edit `pages/markdown/portfolio.md` to add a project. Start each article with a
+project marker and a title. The slug in the marker becomes the last segment of
+its URL, and the article is listed on `/portfolio/`.
+
+```markdown
+<!-- project: my-project -->
+# My Project
+
+A short description of the project.
+
+## What I built
+
+Write the article here. Use standard Markdown for links and images.
+
+![Screenshot of My Project](/images/my-project.jpg)
+```
+
+For local images, put the file under `public/`. For the example above, save it
+as `public/images/my-project.jpg`.
