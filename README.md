@@ -234,3 +234,5 @@ Mirror deployments:
 
 - Deployment path issues on GitHub Pages
   - Re-check `homepage` in `package.json` and repository Pages settings
+
+<!-- Test-only change to verify the draft pull request workflow. Do not merge. -->
