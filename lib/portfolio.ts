@@ -35,6 +35,11 @@ export interface Friend {
   domain: string;
 }
 
+export interface RecentUpdate {
+  date: string;
+  text: string;
+}
+
 interface About {
   h1_title: string;
   h2_subtitle: string;
@@ -72,6 +77,21 @@ export function getFriends(): Friend[] {
     url,
     domain: new URL(url).hostname,
   }));
+}
+
+export function getRecentUpdates(): RecentUpdate[] {
+  const filePath = path.join(process.cwd(), 'pages/markdown', 'updates.md');
+  if (!fs.existsSync(filePath)) return [];
+
+  const { updates = [] } = matter(fs.readFileSync(filePath, 'utf8')).data;
+  if (!Array.isArray(updates)) return [];
+
+  return updates
+    .map((entry: Partial<RecentUpdate>) => ({
+      date: typeof entry?.date === 'string' ? entry.date.trim() : '',
+      text: typeof entry?.text === 'string' ? entry.text.trim() : '',
+    }))
+    .filter(({ date, text }) => Boolean(date || text));
 }
 
 function readEntries(fileName: string) {
