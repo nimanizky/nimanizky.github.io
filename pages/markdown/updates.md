@@ -1,9 +1,13 @@
 ---
 updates:
-  - date: Apr 2026
-    text: Added a [Photo Gallery](/gallery/) to Specials backed by a shared Google Drive folder.
-  - date: Mar 2026
-    text: Brought the *Kasak-Kusuk* writing archive into the [blog](/blog/tags/kasak-kusuk/) alongside [Bookshelf](/bookshelf/) and [About](/about/).
-  - date: Nov 2025
-    text: Launched the redesigned personal site while keeping the previous design at [Old look](/old-look/).
+  - date: Oct 2024
+    text: Joined **GoTo Group (Gojek)** as Software Engineer II on the GoTo Personalization Platform team.
+  - date: May 2023
+    text: Started working at **Tokopedia (GoTo Group)** and later **ByteDance** as a Software Engineer on supply chain and fulfillment systems.
+  - date: Mar 2022
+    text: Invited to the **Silicon Valley Meetup** at the Hasso Plattner Institute of Design at Stanford (*d.school*) as a University Innovation Fellow.
+  - date: Early 2022
+    text: Selected as a global finalist in the [Stanford Center on Longevity Design Challenge](https://longevity.stanford.edu/design-challenge/2022-finalists/) with *Leafin*.
+  - date: "2021"
+    text: Joined the **University of Pennsylvania** as an exchange student.
 ---
