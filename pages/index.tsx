@@ -1,39 +1,64 @@
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
+import ReactMarkdown from 'react-markdown';
 import SiteLogo from '../components/site-logo';
 import ContactLinks from '../components/contact-links';
 import SpecialLinks from '../components/special-links';
 import ProjectList from '../components/project-list';
 import { getSpecialLinks } from '../lib/special';
 import { getAllBlogPostSummaries } from '../lib/blog';
-import { getFriends, getPortfolio, type Friend, type Portfolio } from '../lib/portfolio';
+import {
+  getFriends,
+  getPortfolio,
+  getRecentUpdates,
+  type Friend,
+  type Portfolio,
+  type RecentUpdate,
+} from '../lib/portfolio';
 
-interface Update {
+interface Writing {
   href: string;
   title: string;
   date: string;
 }
 
-
 interface HomeProps extends Portfolio {
-  updates: Update[];
+  updates: RecentUpdate[];
+  writings: Writing[];
   special: ReturnType<typeof getSpecialLinks>;
   friends: Friend[];
 }
 
-const INITIAL_UPDATES = 4;
+const INITIAL_UPDATES = 5;
+const INITIAL_WRITINGS = 4;
 const sections = [
   { id: 'updates', label: 'Updates' },
+  { id: 'writings', label: 'Writings' },
   { id: 'works', label: 'Works' },
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
 ];
 
-function UpdateList({ updates }: { updates: Update[] }) {
+function RecentUpdateList({ updates }: { updates: RecentUpdate[] }) {
+  return (
+    <ul className="new-news">
+      {updates.map(({ date, text }, index) => (
+        <li key={`${date}-${index}`}>
+          <span className="new-news-date">{date}</span>
+          <div className="new-news-body">
+            <ReactMarkdown>{text}</ReactMarkdown>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function WritingList({ writings }: { writings: Writing[] }) {
   return (
     <ul className="new-updates">
-      {updates.map(({ href, title, date }) => (
+      {writings.map(({ href, title, date }) => (
         <li key={href}>
           <time dateTime={date}>{date.slice(5, 7)}/{date.slice(0, 4)}</time>
           <Link href={href}>{title || date}</Link>
@@ -43,7 +68,7 @@ function UpdateList({ updates }: { updates: Update[] }) {
   );
 }
 
-export default function Home({ experiences, projects, stacks, about, hero, updates, friends, special }: HomeProps) {
+export default function Home({ experiences, projects, stacks, about, hero, updates, writings, friends, special }: HomeProps) {
   return (
     <div className="new-portfolio">
       <Head>
@@ -84,16 +109,32 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
           </div>
         </section>
 
-        <section className="new-section" id="updates" aria-labelledby="new-updates-title">
-          <h2 id="new-updates-title">Updates</h2>
-          <UpdateList updates={updates.slice(0, INITIAL_UPDATES)} />
-          {updates.length > INITIAL_UPDATES && (
+        {updates.length > 0 && (
+          <section className="new-section" id="updates" aria-labelledby="new-updates-title">
+            <h2 id="new-updates-title">Updates</h2>
+            <RecentUpdateList updates={updates.slice(0, INITIAL_UPDATES)} />
+            {updates.length > INITIAL_UPDATES && (
+              <details className="new-more-updates">
+                <summary>
+                  <span className="show-more">Show more</span>
+                  <span className="show-less">Show less</span>
+                </summary>
+                <RecentUpdateList updates={updates.slice(INITIAL_UPDATES)} />
+              </details>
+            )}
+          </section>
+        )}
+
+        <section className="new-section" id="writings" aria-labelledby="new-writings-title">
+          <h2 id="new-writings-title">Writings</h2>
+          <WritingList writings={writings.slice(0, INITIAL_WRITINGS)} />
+          {writings.length > INITIAL_WRITINGS && (
             <details className="new-more-updates">
               <summary>
                 <span className="show-more">Show more</span>
                 <span className="show-less">Show less</span>
               </summary>
-              <UpdateList updates={updates.slice(INITIAL_UPDATES)} />
+              <WritingList writings={writings.slice(INITIAL_WRITINGS)} />
             </details>
           )}
         </section>
@@ -160,7 +201,8 @@ export const getStaticProps: GetStaticProps<HomeProps> = async () => {
     props: {
       ...getPortfolio(),
       friends: getFriends(),
-      updates: posts.map(({ href, title, date }) => ({ href, title, date })),
+      updates: getRecentUpdates(),
+      writings: posts.map(({ href, title, date }) => ({ href, title, date })),
       special: getSpecialLinks(posts),
     },
   };

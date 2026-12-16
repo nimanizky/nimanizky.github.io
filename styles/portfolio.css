@@ -264,7 +264,7 @@
   --color-meta: #566168;
   --new-accent: #1b506b;
   --new-border: #d7dfe1;
-  --reading-column: 47.5rem;
+  --reading-column: 50rem;
   min-height: 100vh;
   padding: clamp(1.75rem, 5vw, 3.5rem) max(1.25rem, (100% - var(--reading-column)) / 2) 4rem;
   background: #fcfdfd;
@@ -397,6 +397,35 @@
   font-size: 0.875rem;
 }
 
+.new-news li {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--new-border);
+}
+
+.new-news li:first-child {
+  padding-top: 0.125rem;
+}
+
+.new-news-date {
+  color: var(--color-meta);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.new-news-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.new-news-body p + p {
+  margin-top: 0.5rem;
+}
+
 .new-updates {
   display: grid;
   gap: 0.625rem;
@@ -425,7 +454,8 @@
 }
 
 .new-more-updates,
-.new-more-updates > .new-updates {
+.new-more-updates > .new-updates,
+.new-more-updates > .new-news {
   margin-top: 0.5rem;
 }
 
@@ -629,8 +659,13 @@
   .classic-about,
   .classic-stacks,
   .new-about,
+  .new-news li,
   .new-skills div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .new-news li {
+    gap: 0.25rem;
   }
 
   .new-contact {
