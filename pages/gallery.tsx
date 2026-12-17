@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import ratios from '../data/gallery/ratios.json';
 import SiteLogo from '../components/site-logo';
 import { galleryFolder, mediaUrl, videoPreviewUrl, type GalleryMedia } from '../lib/drive-gallery';
 
@@ -10,15 +11,73 @@ const thumbnailWidths = [240, 360, 480, 640, 960];
 
 const galleryEndpoint = process.env.NEXT_PUBLIC_GALLERY_ENDPOINT || '/api/gallery/';
 
+// Reserve the measured Drive preview proportions before lazy images load.
+const photoRatios: Record<string, string> = ratios;
+
+function previewUrl(item: GalleryMedia, width: number) {
+  if (item.resourceKey || item.kind === 'video') return mediaUrl(item, width);
+  return `https://lh3.googleusercontent.com/d/${item.id}=w${width}`;
+}
+
+const GalleryThumbnail = memo(function GalleryThumbnail({ item }: { item: GalleryMedia }) {
+  const [fallback, setFallback] = useState(false);
+  return (
+    <img
+      referrerPolicy="no-referrer"
+      style={{ aspectRatio: photoRatios[item.id] }}
+      src={mediaUrl(item, 640)}
+      srcSet={fallback ? undefined : thumbnailWidths.map(width => `${previewUrl(item, width)} ${width}w`).join(', ')}
+      sizes={thumbnailSizes}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFallback(true)}
+    />
+  );
+});
+
+type ViewerItem = GalleryMedia & { preview: string };
+
+function ViewerPhoto({ item, number }: { item: ViewerItem; number: number }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <img referrerPolicy="no-referrer" src={item.preview} alt="" />}
+      <img
+        referrerPolicy="no-referrer"
+        src={mediaUrl(item, 1600)}
+        alt={`Photo ${number}`}
+        style={{ visibility: loaded ? 'visible' : 'hidden' }}
+        onLoad={() => setLoaded(true)}
+      />
+    </>
+  );
+}
+
 export default function GalleryPage() {
   const [items, setItems] = useState<GalleryMedia[]>();
   const [error, setError] = useState(false);
   const [title, setTitle] = useState('Gallery');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [viewerItems, setViewerItems] = useState<GalleryMedia[]>([]);
+  const [viewerItems, setViewerItems] = useState<ViewerItem[]>([]);
   const grid = useRef<HTMLDivElement>(null);
   const viewer = useRef<HTMLDialogElement>(null);
   const activeItem = activeIndex === null ? undefined : viewerItems[activeIndex];
+
+  useEffect(() => {
+    if (activeIndex === null || viewerItems.length < 2) return;
+    const count = viewerItems.length;
+    const adjacent = new Set([(activeIndex + 1) % count, (activeIndex + count - 1) % count]);
+    adjacent.forEach(index => {
+      const item = viewerItems[index];
+      if (item.kind === 'image') {
+        const image = new Image();
+        image.referrerPolicy = 'no-referrer';
+        image.setAttribute('fetchpriority', 'low');
+        image.src = mediaUrl(item, 1600);
+      }
+    });
+  }, [activeIndex, viewerItems]);
 
   function openViewer(index: number) {
     if (!items || !grid.current) return;
@@ -26,12 +85,13 @@ export default function GalleryPage() {
     // the dialog and keep that order while the viewer is open.
     const orderedItems = Array.from(grid.current.children, (tile, tileIndex) => ({
       item: items[tileIndex],
+      preview: tile.querySelector('img')?.currentSrc || previewUrl(items[tileIndex], 360),
       bounds: tile.getBoundingClientRect(),
     }))
       .sort((a, b) => a.bounds.top - b.bounds.top || a.bounds.left - b.bounds.left)
-      .map(({ item }) => item);
+      .map(({ item, preview }) => ({ ...item, preview }));
     setViewerItems(orderedItems);
-    setActiveIndex(orderedItems.indexOf(items[index]));
+    setActiveIndex(orderedItems.findIndex(item => item.id === items[index].id));
     viewer.current?.showModal();
   }
 
@@ -86,6 +146,7 @@ export default function GalleryPage() {
         {galleryFolder && (
           <>
             <link rel="preload" as="fetch" href={galleryEndpoint} crossOrigin="anonymous" />
+            <link rel="preconnect" href="https://lh3.googleusercontent.com" />
             <link rel="preconnect" href="https://drive.google.com" />
           </>
         )}
@@ -113,14 +174,7 @@ export default function GalleryPage() {
               const label = `${item.kind === 'video' ? 'Play video' : 'View photo'} ${index + 1}`;
               return (
                 <button key={item.id} className="gallery-tile" type="button" onClick={() => openViewer(index)} aria-label={label} aria-haspopup="dialog">
-                  <img
-                    src={mediaUrl(item, 640)}
-                    srcSet={thumbnailWidths.map(width => `${mediaUrl(item, width)} ${width}w`).join(', ')}
-                    sizes={thumbnailSizes}
-                    alt=""
-                    loading={index < 5 ? 'eager' : 'lazy'}
-                    decoding="async"
-                  />
+                  <GalleryThumbnail item={item} />
                   {item.kind === 'video' && <span aria-hidden="true" className="gallery-play">▶</span>}
                 </button>
               );
@@ -153,7 +207,7 @@ export default function GalleryPage() {
         )}
         <div className="gallery-viewer-stage">
           {activeItem?.kind === 'image' && (
-            <img key={activeItem.id} src={mediaUrl(activeItem, 1600)} alt={`Photo ${(activeIndex ?? 0) + 1}`} />
+            <ViewerPhoto key={activeItem.id} item={activeItem} number={(activeIndex ?? 0) + 1} />
           )}
           {activeItem?.kind === 'video' && (
             <iframe key={activeItem.id} src={videoPreviewUrl(activeItem)} title={`Video ${(activeIndex ?? 0) + 1}`} allowFullScreen />
