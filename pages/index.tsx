@@ -1,11 +1,11 @@
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
 import SiteLogo from '../components/site-logo';
 import ContactLinks from '../components/contact-links';
 import SpecialLinks from '../components/special-links';
 import ProjectList from '../components/project-list';
+import { renderMarkdown } from '../lib/render-markdown';
 import { getSpecialLinks } from '../lib/special';
 import { getAllBlogPostSummaries } from '../lib/blog';
 import {
@@ -23,8 +23,12 @@ interface Writing {
   date: string;
 }
 
+interface RenderedUpdate extends Pick<RecentUpdate, 'date'> {
+  html: string;
+}
+
 interface HomeProps extends Portfolio {
-  updates: RecentUpdate[];
+  updates: RenderedUpdate[];
   writings: Writing[];
   special: ReturnType<typeof getSpecialLinks>;
   friends: Friend[];
@@ -40,15 +44,13 @@ const sections = [
   { id: 'skills', label: 'Skills' },
 ];
 
-function RecentUpdateList({ updates }: { updates: RecentUpdate[] }) {
+function RecentUpdateList({ updates }: { updates: RenderedUpdate[] }) {
   return (
     <ul className="new-news">
-      {updates.map(({ date, text }, index) => (
+      {updates.map(({ date, html }, index) => (
         <li key={`${date}-${index}`}>
           <span className="new-news-date">{date}</span>
-          <div className="new-news-body">
-            <ReactMarkdown>{text}</ReactMarkdown>
-          </div>
+          <div className="new-news-body" dangerouslySetInnerHTML={{ __html: html }} />
         </li>
       ))}
     </ul>
@@ -196,12 +198,17 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
 }
 
 export const getStaticProps: GetStaticProps<HomeProps> = async () => {
+  // Keep the Markdown parser out of the homepage's browser bundle.
+  const updates = getRecentUpdates().map(({ date, text }) => ({
+    date,
+    html: renderMarkdown(text),
+  }));
   const posts = getAllBlogPostSummaries();
   return {
     props: {
       ...getPortfolio(),
       friends: getFriends(),
-      updates: getRecentUpdates(),
+      updates,
       writings: posts.map(({ href, title, date }) => ({ href, title, date })),
       special: getSpecialLinks(posts),
     },
