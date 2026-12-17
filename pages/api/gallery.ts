@@ -35,7 +35,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!response.ok) throw new Error('Drive listing unavailable');
     const html = await response.text();
     const title = html.match(/<title>([^<]*)<\/title>/i)?.[1].trim();
-    return res.status(200).json({ title, items: readMedia(html) });
+    const items = readMedia(html);
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    res.setHeader('CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+    return res.status(200).json({ title, items });
   } catch {
     return res.status(502).json({ error: 'Could not load the public Drive folder' });
   }

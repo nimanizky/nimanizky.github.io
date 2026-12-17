@@ -1,12 +1,11 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import ReactMarkdown from 'react-markdown';
 import BlogNav from './blog-nav';
 import type { BlogPost } from '../lib/blog';
 import { formatBlogDate } from '../lib/blog-client';
 
 export interface BlogPostProps {
-  post: BlogPost;
+  post: Omit<BlogPost, 'content'> & { html: string };
 }
 
 export default function BlogArticle({ post }: BlogPostProps) {
@@ -33,12 +32,11 @@ export default function BlogArticle({ post }: BlogPostProps) {
                 className="new-article-cover"
                 src={post.coverImage}
                 alt={post.coverImageAlt ?? post.title}
+                decoding="async"
               />
             )}
 
-            <div className="blog-content">
-              <ReactMarkdown skipHtml={post.imported}>{post.content}</ReactMarkdown>
-            </div>
+            <div className="blog-content" dangerouslySetInnerHTML={{ __html: post.html }} />
 
             {post.sourceUrl && <p className="blog-source"><a href={post.sourceUrl}>Source</a></p>}
 

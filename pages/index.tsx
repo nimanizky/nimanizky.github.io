@@ -74,7 +74,7 @@ export default function Home({ experiences, projects, stacks, about, hero, updat
               {about.p_tag.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
             </div>
             <div className="new-contact">
-              <img src={hero.photo_url} alt="Nurrizky Imani" width={144} height={144} />
+              <img src={hero.photo_url} alt="Nurrizky Imani" width={144} height={144} decoding="async" />
               <div className="new-contact-details">
                 <p className="new-contact-hint">{about.contact_hint}</p>
                 <ContactLinks contacts={about.contacts} />

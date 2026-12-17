@@ -65,7 +65,7 @@ export default function OldLook({ experiences, projects, stacks, about, hero }: 
                 {experiences.map((experience) => (
                   <li key={experience.id} className="classic-work">
                     {experience.emg_photo_url && (
-                      <img className="classic-work-logo" src={`/${experience.emg_photo_url}`} alt="" />
+                      <img className="classic-work-logo" loading="lazy" decoding="async" src={`/${experience.emg_photo_url}`} alt="" />
                     )}
                     <div className="classic-work-heading">
                       <div>

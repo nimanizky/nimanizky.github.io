@@ -37,7 +37,7 @@ export default function Sandikala() {
             A project by Nurrizky Imani and <a href="https://music.berkeley.edu/people/dionysius-arya-nataraja">Dion Nataraja</a>, composer and music composition PhD student at UC Berkeley.
           </p>
           <figure className={styles.figure}>
-            <img src="/sandikala/score-studio.png" alt="Sandikala score studio preview showing Saron, piano, and Gendèr parts together" width="1800" height="1000" />
+            <img src="/sandikala/score-studio.png" alt="Sandikala score studio preview showing Saron, piano, and Gendèr parts together" width="1800" height="1000" decoding="async" />
             <figcaption>Score studio preview with Saron, piano, and Gendèr in a mixed ensemble.</figcaption>
           </figure>
         </section>
@@ -50,7 +50,7 @@ export default function Sandikala() {
             <div><dt>Prepare and share</dt><dd>View the full score or individual parts and export a score as SVG, PDF, or HTML.</dd></div>
           </dl>
           <figure className={styles.figure}>
-            <img src="/sandikala/score-page.png" alt="Preview of a printed mixed-ensemble score with numerical and staff notation" loading="lazy" />
+            <img src="/sandikala/score-page.png" alt="Preview of a printed mixed-ensemble score with numerical and staff notation" width="778" height="1100" loading="lazy" decoding="async" />
             <figcaption>A page from the mixed-ensemble score preview.</figcaption>
           </figure>
         </section>
@@ -65,7 +65,7 @@ export default function Sandikala() {
           <h2 id="development-title">A project in progress</h2>
           <p>Sandikala began with an exploration of gamelan notation in MuseScore. The current Rust-based prototype brings that exploration into a dedicated composition app.</p>
           <figure className={styles.figure}>
-            <img src="/sandikala/musescore.jpg" alt="MuseScore proof of concept showing numeric gamelan notation and the numeric input toolbar" loading="lazy" />
+            <img src="/sandikala/musescore.jpg" alt="MuseScore proof of concept showing numeric gamelan notation and the numeric input toolbar" width="1600" height="999" loading="lazy" decoding="async" />
             <figcaption>The MuseScore proof of concept exploring multiline numerical notation and input.</figcaption>
           </figure>
           <p className={styles.status}>The score studio and playback are previews. Native workflows, notation details, and instrument sounds are still being reviewed and developed.</p>

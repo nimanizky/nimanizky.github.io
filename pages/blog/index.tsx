@@ -46,7 +46,7 @@ const BlogIndexPage = ({ posts, special }: BlogIndexProps) => {
     return () => {
       observer.disconnect();
     };
-  }, [hasMorePosts, posts.length]);
+  }, [hasMorePosts, posts.length, visibleCount]);
 
   return (
     <>

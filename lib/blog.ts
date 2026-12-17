@@ -293,7 +293,10 @@ export function validatePermalinks(routes: string[]) {
   }
 }
 
+let cachedPosts: BlogPost[] | null = null;
+
 export function getAllBlogPosts(): BlogPost[] {
+  if (cachedPosts) return cachedPosts;
   const posts = [
     ...getPostFiles(BLOG_POSTS_DIR).map((file) => parsePost(file, BLOG_POSTS_DIR)),
     ...getPostFiles(KASAK_KUSUK_DIR).map((file) => parsePost(file, KASAK_KUSUK_DIR, true)),
@@ -313,7 +316,8 @@ export function getAllBlogPosts(): BlogPost[] {
       slugs.add(slug);
     }
   }
-  return sortByNewest(posts);
+  cachedPosts = sortByNewest(posts);
+  return cachedPosts;
 }
 
 export function getAllBlogPostSummaries(): BlogPostSummary[] {

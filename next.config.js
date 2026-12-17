@@ -2,6 +2,7 @@
 module.exports = {
   reactStrictMode: true,
   trailingSlash: true,
+  poweredByHeader: false,
   env: {
     NEXT_PUBLIC_GALLERY_ENDPOINT: process.env.NEXT_STATIC_EXPORT === 'true'
       ? 'https://nimanizky.vercel.app/api/gallery/'

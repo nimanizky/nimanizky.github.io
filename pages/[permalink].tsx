@@ -1,15 +1,14 @@
 import type { GetStaticPaths, GetStaticProps } from 'next';
 import Head from 'next/head';
-import ReactMarkdown from 'react-markdown';
-import BlogArticle from '../components/blog-article';
+import BlogArticle, { type BlogPostProps } from '../components/blog-article';
 import BlogNav from '../components/blog-nav';
-import type { BlogPost } from '../lib/blog';
+import { renderMarkdown } from '../lib/render-markdown';
 import { getPortfolio } from '../lib/portfolio';
 import { getPermalinkEntries } from '../lib/special';
 
 type PermalinkProps =
-  | { kind: 'post'; post: BlogPost }
-  | { kind: 'profile'; label: string; content: string; photo: string };
+  | ({ kind: 'post' } & BlogPostProps)
+  | { kind: 'profile'; label: string; html: string; photo: string };
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const { profiles, posts } = getPermalinkEntries();
@@ -29,14 +28,17 @@ export const getStaticProps: GetStaticProps<PermalinkProps> = async ({ params })
       props: {
         kind: 'profile',
         label: profile.label,
-        content: profile.content,
+        html: renderMarkdown(profile.content),
         photo: getPortfolio().hero.photo_url,
       },
     };
   }
 
   const post = posts.find((post) => post.href === href);
-  return post ? { props: { kind: 'post', post } } : { notFound: true };
+  if (!post) return { notFound: true };
+
+  const { content, ...metadata } = post;
+  return { props: { kind: 'post', post: { ...metadata, html: renderMarkdown(content, post.imported) } } };
 };
 
 export default function PermalinkPage(props: PermalinkProps) {
@@ -48,9 +50,7 @@ export default function PermalinkPage(props: PermalinkProps) {
       <BlogNav />
       <main className="profile-page" aria-label={props.label}>
         <img className="profile-photo" src={props.photo} alt="Nurrizky Imani" width={132} height={132} />
-        <div className="blog-content">
-          <ReactMarkdown>{props.content}</ReactMarkdown>
-        </div>
+        <div className="blog-content" dangerouslySetInnerHTML={{ __html: props.html }} />
       </main>
     </div>
   );
