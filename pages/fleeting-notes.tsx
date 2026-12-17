@@ -1,14 +1,19 @@
 import type { GetStaticProps } from 'next';
 import Head from 'next/head';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import ReactMarkdown from 'react-markdown';
 import BlogNav from '../components/blog-nav';
-import { getFleetingNotes, type FleetingNotesPageData } from '../lib/fleeting-notes';
+import { getFleetingNotes, type FleetingNote, type FleetingNotesPageData } from '../lib/fleeting-notes';
+
+import { renderMarkdown } from '../lib/render-markdown';
+
+type FleetingNotesProps = Omit<FleetingNotesPageData, 'notes'> & {
+  notes: (Omit<FleetingNote, 'content'> & { html: string })[];
+};
 
 const INITIAL_VISIBLE_NOTES = 20;
 const NOTES_PER_BATCH = 20;
 
-export default function FleetingNotesPage({ title, description, notes }: FleetingNotesPageData) {
+export default function FleetingNotesPage({ title, description, notes }: FleetingNotesProps) {
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_NOTES);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
@@ -31,7 +36,7 @@ export default function FleetingNotesPage({ title, description, notes }: Fleetin
 
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
-  }, [hasMoreNotes, notes.length]);
+  }, [hasMoreNotes, notes.length, visibleCount]);
 
   return (
     <>
@@ -66,10 +71,8 @@ export default function FleetingNotesPage({ title, description, notes }: Fleetin
 
                   {note.title && <h2 className="fleeting-note-title">{note.title}</h2>}
 
-                  {note.content && (
-                    <div className="blog-content">
-                      <ReactMarkdown>{note.content}</ReactMarkdown>
-                    </div>
+                  {note.html && (
+                    <div className="blog-content" dangerouslySetInnerHTML={{ __html: note.html }} />
                   )}
 
                   {note.tags.length > 0 && (
@@ -91,8 +94,12 @@ export default function FleetingNotesPage({ title, description, notes }: Fleetin
   );
 }
 
-export const getStaticProps: GetStaticProps<FleetingNotesPageData> = async () => {
+export const getStaticProps: GetStaticProps<FleetingNotesProps> = async () => {
+  const { notes, ...page } = getFleetingNotes();
   return {
-    props: getFleetingNotes(),
+    props: {
+      ...page,
+      notes: notes.map(({ content, ...note }) => ({ ...note, html: renderMarkdown(content) })),
+    },
   };
 };
