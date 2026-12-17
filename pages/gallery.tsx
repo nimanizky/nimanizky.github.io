@@ -15,17 +15,29 @@ export default function GalleryPage() {
   const [error, setError] = useState(false);
   const [title, setTitle] = useState('Gallery');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [viewerItems, setViewerItems] = useState<GalleryMedia[]>([]);
+  const grid = useRef<HTMLDivElement>(null);
   const viewer = useRef<HTMLDialogElement>(null);
-  const activeItem = activeIndex === null ? undefined : items?.[activeIndex];
+  const activeItem = activeIndex === null ? undefined : viewerItems[activeIndex];
 
   function openViewer(index: number) {
-    setActiveIndex(index);
+    if (!items || !grid.current) return;
+    // CSS columns flow down first. Read the visible positions before opening
+    // the dialog and keep that order while the viewer is open.
+    const orderedItems = Array.from(grid.current.children, (tile, tileIndex) => ({
+      item: items[tileIndex],
+      bounds: tile.getBoundingClientRect(),
+    }))
+      .sort((a, b) => a.bounds.top - b.bounds.top || a.bounds.left - b.bounds.left)
+      .map(({ item }) => item);
+    setViewerItems(orderedItems);
+    setActiveIndex(orderedItems.indexOf(items[index]));
     viewer.current?.showModal();
   }
 
   function step(direction: number) {
-    if (!items?.length) return;
-    const count = items.length;
+    const count = viewerItems.length;
+    if (!count) return;
     setActiveIndex(index => index === null ? null : (index + direction + count) % count);
   }
 
@@ -45,10 +57,6 @@ export default function GalleryPage() {
         const response = await fetch(galleryEndpoint, { signal: controller.signal });
         if (!response.ok) throw new Error('Gallery request failed');
         const { items, title } = await response.json() as { items: GalleryMedia[]; title?: string };
-        for (let index = items.length - 1; index > 0; index--) {
-          const other = Math.floor(Math.random() * (index + 1));
-          [items[index], items[other]] = [items[other], items[index]];
-        }
         if (!controller.signal.aborted) {
           setItems(items);
           // Decode character references from the Drive HTML title as plain text.
@@ -100,7 +108,7 @@ export default function GalleryPage() {
         </header>
 
         {items?.length ? (
-          <div className="gallery-grid">
+          <div className="gallery-grid" ref={grid}>
             {items.map((item, index) => {
               const label = `${item.kind === 'video' ? 'Play video' : 'View photo'} ${index + 1}`;
               return (
@@ -152,7 +160,7 @@ export default function GalleryPage() {
           )}
         </div>
         {activeIndex !== null && (
-          <p className="gallery-viewer-count" aria-live="polite">{activeIndex + 1} / {items?.length}</p>
+          <p className="gallery-viewer-count" aria-live="polite">{activeIndex + 1} / {viewerItems.length}</p>
         )}
       </dialog>
 
