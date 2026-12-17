@@ -4,6 +4,10 @@ import Link from 'next/link';
 import SiteLogo from '../components/site-logo';
 import { galleryFolder, mediaUrl, videoPreviewUrl, type GalleryMedia } from '../lib/drive-gallery';
 
+// Mirror the masonry column breakpoints so small tiles request smaller Drive thumbnails.
+const thumbnailSizes = '(max-width: 32rem) calc((100vw - 2rem) / 2), (max-width: 44.5rem) 48vw, (max-width: 59.5rem) 32vw, (max-width: 75rem) 24vw, 19vw';
+const thumbnailWidths = [240, 360, 480, 640, 960];
+
 const galleryEndpoint = process.env.NEXT_PUBLIC_GALLERY_ENDPOINT || '/api/gallery/';
 
 export default function GalleryPage() {
@@ -71,6 +75,12 @@ export default function GalleryPage() {
           name="description"
           content="A photo gallery from a shared Google Drive folder."
         />
+        {galleryFolder && (
+          <>
+            <link rel="preload" as="fetch" href={galleryEndpoint} crossOrigin="anonymous" />
+            <link rel="preconnect" href="https://drive.google.com" />
+          </>
+        )}
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
@@ -97,6 +107,8 @@ export default function GalleryPage() {
                 <button key={item.id} className="gallery-tile" type="button" onClick={() => openViewer(index)} aria-label={label} aria-haspopup="dialog">
                   <img
                     src={mediaUrl(item, 640)}
+                    srcSet={thumbnailWidths.map(width => `${mediaUrl(item, width)} ${width}w`).join(', ')}
+                    sizes={thumbnailSizes}
                     alt=""
                     loading={index < 5 ? 'eager' : 'lazy'}
                     decoding="async"
