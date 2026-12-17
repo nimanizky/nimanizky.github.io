@@ -2,6 +2,8 @@ import { GetStaticPaths, GetStaticProps } from 'next';
 import BlogArticle, { type BlogPostProps } from '../../components/blog-article';
 import { getAllBlogPostPaths, getBlogPostByPath } from '../../lib/blog';
 
+import { renderMarkdown } from '../../lib/render-markdown';
+
 export const getStaticPaths: GetStaticPaths = async () => {
   const paths = getAllBlogPostPaths().map((postPath) => ({
     params: {
@@ -25,9 +27,10 @@ export const getStaticProps: GetStaticProps<BlogPostProps> = async ({ params }) 
     };
   }
 
+  const { content, ...metadata } = post;
   return {
     props: {
-      post,
+      post: { ...metadata, html: renderMarkdown(content, post.imported) },
     },
   };
 };
